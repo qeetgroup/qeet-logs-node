@@ -2,15 +2,14 @@ import type { QueryParams as WireQuery } from "@/transport/fetch.js";
 import type { Transport } from "@/transport/http.js";
 
 export interface QueryParams {
-  /** LogQL++ statement, e.g. `SELECT service, count() FROM logs WHERE level="error" GROUP BY service`. */
+  /**
+   * LogQL++ statement. Time range, row limit, and service/level filters are
+   * expressed inside the statement itself (`WHERE ts > …`, `LIMIT 100`,
+   * `WHERE service = '…'`); the query API reads only `q` (and `format`, set by
+   * the csv/ndjson helpers).
+   * e.g. `SELECT service, count() FROM logs WHERE level='error' GROUP BY service LIMIT 100`.
+   */
   q: string;
-  from?: string | Date;
-  to?: string | Date;
-  /** Rows to return (server default 100, max 1000). */
-  limit?: number;
-  /** Comma-separated service filter. */
-  services?: string;
-  level?: string;
 }
 
 /**
@@ -44,14 +43,7 @@ export interface NLQueryResult {
 }
 
 function toWire(p: QueryParams): WireQuery {
-  return {
-    q: p.q,
-    from: p.from instanceof Date ? p.from.toISOString() : p.from,
-    to: p.to instanceof Date ? p.to.toISOString() : p.to,
-    limit: p.limit,
-    services: p.services,
-    level: p.level,
-  };
+  return { q: p.q };
 }
 
 /** Runs LogQL++ queries against stored logs/metrics/traces (scope: logs:read). */

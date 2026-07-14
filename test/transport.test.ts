@@ -54,8 +54,8 @@ describe("host routing + auth", () => {
 
   it("sends query to the api host and decodes columns/count/rows", async () => {
     const { client, cap } = mkClient(200, `{"columns":["service"],"count":1,"rows":[{"service":"api"}]}`);
-    const res = await client.query.query({ q: "SELECT service FROM logs", limit: 10 });
-    expect(cap.url).toBe("http://api.test/v1/query?q=SELECT+service+FROM+logs&limit=10");
+    const res = await client.query.query({ q: "SELECT service FROM logs LIMIT 10" });
+    expect(cap.url).toBe("http://api.test/v1/query?q=SELECT+service+FROM+logs+LIMIT+10");
     expect(res.count).toBe(1);
     expect(res.rows[0]?.service).toBe("api");
   });
