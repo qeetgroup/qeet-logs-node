@@ -12,6 +12,7 @@ import type {
   RetentionConfig,
   SavedSearch,
   ShareResult,
+  SuggestedDashboards,
   TransformProgram,
 } from "./models.js";
 
@@ -90,6 +91,14 @@ export class DashboardsService {
   /** Mints (or returns the existing) public share token. Read it via `client.shared`. */
   share(id: string): Promise<ShareResult> {
     return this.t.post<ShareResult>(`/v1/admin/dashboards/${encodeURIComponent(id)}/share`);
+  }
+  /**
+   * Ranked, ready-to-save dashboard suggestions derived from the tenant's activity
+   * over the trailing `windowSeconds` (default 3600). Nothing is persisted — save
+   * one by passing it to `create`.
+   */
+  suggested(windowSeconds?: number): Promise<SuggestedDashboards> {
+    return this.t.get<SuggestedDashboards>("/v1/admin/dashboards/suggested", { query: { window: windowSeconds } });
   }
 }
 
